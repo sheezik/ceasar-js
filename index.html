@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шифр Цезаря (Caesar Cipher)</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-history"></i> Шифр Цезаря</h1>
+            <p class="subtitle">Древний шифр подстановки со сдвигом букв</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Левая колонка: Ввод и управление -->
+            <div class="left-column">
+                <div class="card">
+                    <h2><i class="fas fa-cog"></i> Настройки</h2>
+                    
+                    <div class="settings-group">
+                        <div class="setting-item">
+                            <label for="language-select">
+                                <i class="fas fa-language"></i> Язык алфавита:
+                            </label>
+                            <select id="language-select" class="select-box">
+                                <option value="ru">Русский (33 буквы)</option>
+                                <option value="en">Английский (26 букв)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label for="mode-select">
+                                <i class="fas fa-exchange-alt"></i> Режим:
+                            </label>
+                            <select id="mode-select" class="select-box">
+                                <option value="encrypt">Шифрование</option>
+                                <option value="decrypt">Дешифрование</option>
+                                <option value="brute">Брутфорс (перебор)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="setting-item" id="shift-container">
+                            <label for="shift-input">
+                                <i class="fas fa-arrows-alt-h"></i> Сдвиг:
+                            </label>
+                            <div class="shift-controls">
+                                <input type="number" id="shift-input" min="0" max="32" value="3">
+                                <div class="shift-buttons">
+                                    <button id="shift-decrease" class="btn-icon"><i class="fas fa-minus"></i></button>
+                                    <button id="shift-increase" class="btn-icon"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="shift-info">
+                                Диапазон: <span id="shift-range">0-32</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-edit"></i> Ввод текста</h2>
+                    
+                    <div class="input-group">
+                        <label for="input-text">
+                            <i class="fas fa-comment"></i> Исходный текст:
+                        </label>
+                        <textarea id="input-text" rows="4" placeholder="Введите текст для шифрования/дешифрования">Привет, мир!</textarea>
+                        <div class="validation" id="text-validation">
+                            <small><i class="fas fa-check-circle"></i> Введите текст</small>
+                        </div>
+                    </div>
+                    
+                    <div class="text-stats">
+                        <div class="stat">
+                            <span class="stat-label">Символов:</span>
+                            <span class="stat-value" id="char-count">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Букв:</span>
+                            <span class="stat-value" id="letter-count">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Язык:</span>
+                            <span class="stat-value" id="detected-language">ru</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-play-circle"></i> Действия</h2>
+                    
+                    <div class="button-group">
+                        <button id="execute-btn" class="btn success">
+                            <i class="fas fa-play"></i> Выполнить
+                        </button>
+                        <button id="clear-btn" class="btn danger">
+                            <i class="fas fa-trash"></i> Очистить
+                        </button>
+                        <button id="example-btn" class="btn secondary">
+                            <i class="fas fa-lightbulb"></i> Пример
+                        </button>
+                    </div>
+                    
+                    <div class="quick-shifts">
+                        <h3><i class="fas fa-bolt"></i> Быстрые сдвиги:</h3>
+                        <div class="quick-buttons">
+                            <button class="btn small" data-shift="1">ROT1</button>
+                            <button class="btn small" data-shift="3">ROT3</button>
+                            <button class="btn small" data-shift="5">ROT5</button>
+                            <button class="btn small" data-shift="13">ROT13</button>
+                            <button class="btn small" data-shift="25">ROT25</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-eye"></i> Визуализация сдвига</h2>
+                    
+                    <div class="visualization">
+                        <div class="alphabet-display">
+                            <h4>Алфавит (<span id="alphabet-name">Русский</span>):</h4>
+                            <div class="alphabet-line" id="alphabet-line">
+                                <!-- Алфавит будет сгенерирован JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="shift-preview">
+                            <div class="original-char">
+                                <span class="label">Исходная:</span>
+                                <span class="char" id="original-char">А</span>
+                            </div>
+                            <div class="shift-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                                <span class="shift-value" id="preview-shift">+3</span>
+                            </div>
+                            <div class="shifted-char">
+                                <span class="label">Сдвинутая:</span>
+                                <span class="char" id="shifted-char">Г</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка: Результат и информация -->
+            <div class="right-column">
+                <div class="card">
+                    <h2><i class="fas fa-file-signature"></i> Результат</h2>
+                    
+                    <div class="input-group">
+                        <label for="output-text">
+                            <i class="fas fa-file-code"></i> Результат:
+                        </label>
+                        <textarea id="output-text" rows="6" placeholder="Здесь появится результат" readonly></textarea>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button id="copy-output-btn" class="btn secondary">
+                            <i class="fas fa-copy"></i> Копировать результат
+                        </button>
+                        <button id="swap-btn" class="btn secondary">
+                            <i class="fas fa-exchange-alt"></i> Поменять местами
+                        </button>
+                    </div>
+                    
+                    <div class="result-stats" id="result-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Длина:</span>
+                            <span class="stat-value" id="result-length">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Сдвиг:</span>
+                            <span class="stat-value" id="result-shift">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Режим:</span>
+                            <span class="stat-value" id="result-mode">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="bruteforce-results">
+                    <h2><i class="fas fa-search"></i> Результаты брутфорса</h2>
+                    
+                    <div class="bruteforce-container">
+                        <div class="bruteforce-header">
+                            <span class="header-shift">Сдвиг</span>
+                            <span class="header-text">Текст</span>
+                        </div>
+                        <div class="bruteforce-list" id="bruteforce-list">
+                            <!-- Результаты брутфорса будут здесь -->
+                            <div class="empty-message">
+                                <i class="fas fa-info-circle"></i>
+                                <p>Выберите режим "Брутфорс" для перебора всех возможных сдвигов</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bruteforce-info">
+                        <p><i class="fas fa-lightbulb"></i> <strong>Совет:</strong> Ищите осмысленный текст среди результатов</p>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h2><i class="fas fa-graduation-cap"></i> О шифре Цезаря</h2>
+                    
+                    <div class="info-content">
+                        <p><strong>Шифр Цезаря</strong> — один из древнейших шифров, использовавшийся Юлием Цезарем для секретной переписки.</p>
+                        
+                        <h3><i class="fas fa-list-ol"></i> Как работает:</h3>
+                        <ol>
+                            <li>Каждая буква в тексте заменяется на букву, стоящую на фиксированное число позиций дальше в алфавите</li>
+                            <li>При сдвиге вправо на 3: A → D, B → E, C → F и т.д.</li>
+                            <li>Для дешифрования выполняется обратный сдвиг</li>
+                            <li>Алфавит зациклен: после Z (или Я) следует A (или А)</li>
+                        </ol>
+                        
+                        <h3><i class="fas fa-exclamation-circle"></i> Особенности:</h3>
+                        <ul>
+                            <li>Поддерживает русский (33 буквы) и английский (26 букв) алфавиты</li>
+                            <li>Не-буквенные символы (пробелы, знаки препинания) не меняются</li>
+                            <li>Чувствителен к регистру: А → Г, а → г</li>
+                            <li>Максимальное количество ключей: 32 для русского, 25 для английского</li>
+                        </ul>
+                        
+                        <h3><i class="fas fa-shield-alt"></i> Безопасность:</h3>
+                        <p>Шифр Цезаря <strong>очень слабый</strong> с точки зрения криптографии. Его можно легко взломать:</p>
+                        <ul>
+                            <li>Методом грубой силы (перебор всех сдвигов)</li>
+                            <li>Частотным анализом букв</li>
+                            <li>Поиском осмысленных слов</li>
+                        </ul>
+                        
+                        <div class="historical-note">
+                            <p><i class="fas fa-landmark"></i> <strong>Историческая справка:</strong> Юлий Цезарь использовал сдвиг на 3 буквы для своей личной переписки.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="notification" class="notification"></div>
+
+        <footer>
+            <p>
+                <i class="fas fa-roman-numeral-three"></i> Шифр Цезаря (100 г. до н.э.) • 
+                <i class="fas fa-code"></i> JavaScript реализация • 
+                <span id="status">Готов к работе</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="caesar.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
